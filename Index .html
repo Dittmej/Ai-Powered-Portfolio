@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jennifer Dittmer - Interactive Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(rgba(0, 123, 191, 0.8), rgba(0, 162, 232, 0.7)), 
+                        url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') center/cover fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 123, 191, 0.2);
+            border-bottom: 2px solid rgba(0, 162, 232, 0.3);
+        }
+
+        .header h1 {
+            color: #005a8b;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+            text-shadow: 0 2px 4px rgba(0, 123, 191, 0.1);
+        }
+
+        .header p {
+            color: #0077be;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #005a8b;
+            font-size: 0.9em;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            gap: 20px;
+            width: 100%;
+        }
+
+        .sidebar {
+            flex: 0 0 300px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 123, 191, 0.2);
+            height: fit-content;
+            border: 1px solid rgba(0, 162, 232, 0.2);
+        }
+
+        .sidebar h3 {
+            color: #005a8b;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        .suggested-questions {
+            list-style: none;
+        }
+
+        .suggested-questions li {
+            background: linear-gradient(45deg, #007bcc, #00a2e8);
+            color: white;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            line-height: 1.3;
+            box-shadow: 0 2px 8px rgba(0, 123, 191, 0.2);
+        }
+
+        .suggested-questions li:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 123, 191, 0.3);
+            background: linear-gradient(45deg, #005a8b, #0077be);
+        }
+
+        .chat-container {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 123, 191, 0.2);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            overflow: hidden;
+            border: 1px solid rgba(0, 162, 232, 0.2);
+        }
+
+        .chat-header {
+            background: linear-gradient(45deg, #007bcc, #00a2e8);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 2px 8px rgba(0, 123, 191, 0.2);
+        }
+
+        .chat-header h2 {
+            font-size: 1.3em;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .chat-header p {
+            opacity: 0.9;
+            font-size: 0.9em;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: linear-gradient(to bottom, rgba(240, 248, 255, 0.8), rgba(230, 245, 255, 0.9));
+        }
+
+        .message {
+            margin-bottom: 15px;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .message.user {
+            text-align: right;
+        }
+
+        .message.bot {
+            text-align: left;
+        }
+
+        .message-bubble {
+            display: inline-block;
+            max-width: 80%;
+            padding: 12px 18px;
+            border-radius: 20px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message.user .message-bubble {
+            background: linear-gradient(45deg, #007bcc, #00a2e8);
+            color: white;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 2px 8px rgba(0, 123, 191, 0.2);
+        }
+
+        .message.bot .message-bubble {
+            background: rgba(255, 255, 255, 0.95);
+            color: #005a8b;
+            box-shadow: 0 2px 10px rgba(0, 123, 191, 0.15);
+            border-bottom-left-radius: 5px;
+            border: 1px solid rgba(0, 162, 232, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .chat-input-container {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-top: 1px solid rgba(0, 162, 232, 0.2);
+            border-radius: 0 0 15px 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid rgba(0, 162, 232, 0.3);
+            border-radius: 25px;
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .chat-input:focus {
+            border-color: #007bcc;
+            box-shadow: 0 0 10px rgba(0, 123, 191, 0.2);
+        }
+
+        .send-button {
+            background: linear-gradient(45deg, #007bcc, #00a2e8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            box-shadow: 0 2px 8px rgba(0, 123, 191, 0.2);
+        }
+
+        .send-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(0, 123, 191, 0.3);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 5px;
+            color: #7f8c8d;
+            font-style: italic;
+            margin: 10px 0;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 3px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #0077be;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #0077be;
+        }
+
+        .welcome-message h3 {
+            color: #005a8b;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .welcome-message p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+                padding: 10px;
+            }
+
+            .sidebar {
+                flex: none;
+                order: 2;
+                margin-top: 20px;
+            }
+
+            .chat-container {
+                order: 1;
+                height: 500px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .contact-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .message-bubble {
+                max-width: 90%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 15px;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .header p {
+                font-size: 1em;
+            }
+
+            .chat-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Jennifer Dittmer</h1>
+        <p>Marketing Professional | Hons. B.A.</p>
+        <div class="contact-info">
+            <div class="contact-item">
+                <span>📧</span>
+                <span>jenn.dittmer@gmail.com</span>
+            </div>
+            <div class="contact-item">
+                <span>📱</span>
+                <span>(519) 282-4748</span>
+            </div>
+            <div class="contact-item">
+                <span>🎓</span>
+                <span>Marketing Professor at Fanshawe College</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <h3>💭 Ask me about...</h3>
+            <ul class="suggested-questions">
+                <li>What marketing roles are you interested in?</li>
+                <li>Tell me about your experience at Grand Hyatt Baha Mar</li>
+                <li>What are your key marketing skills?</li>
+                <li>Why are you interested in hospitality marketing?</li>
+                <li>What makes you different from other candidates?</li>
+                <li>Tell me about your teaching experience</li>
+                <li>What's your experience with digital marketing?</li>
+                <li>How do you approach SEO and website optimization?</li>
+                <li>What's your leadership style?</li>
+                <li>Tell me about her Master's program at Waterloo</li>
+                <li>What makes her interested in digital innovation?</li>
+                <li>How does she stay current with marketing trends?</li>
+            </ul>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-header">
+                <h2>🤖 Jennifer's AI Assistant</h2>
+                <p>Ask me anything about Jennifer's background, experience, and career goals!</p>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="welcome-message">
+                    <h3>👋 Welcome!</h3>
+                    <p>I'm here to help you learn about Jennifer Dittmer's professional background and experience.</p>
+                    <p>Feel free to ask me anything about her skills, experience, career goals, or why she'd be a great fit for your team!</p>
+                    <p><strong>Try clicking on one of the suggested questions to get started.</strong></p>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <span>Jennifer's assistant is thinking</span>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <input 
+                        type="text" 
+                        class="chat-input" 
+                        id="chatInput" 
+                        placeholder="Ask me anything about Jennifer..."
+                        maxlength="200"
+                    >
+                    <button class="send-button" id="sendButton">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class JenniferAssistant {
+            constructor() {
+                this.conversationHistory = [];
+                this.userTone = 'neutral';
+                this.lastUpdateDate = 'August 2025';
+                
+                // Add expanded synonyms for new topics
+                this.synonyms = {
+                    "experience": ["background", "history", "work", "career", "previous", "past", "roles"],
+                    "skills": ["abilities", "expertise", "capabilities", "strengths", "competencies", "talents"],
+                    "leadership": ["management", "team", "supervise", "guide", "manage", "lead", "mentor"],
+                    "results": ["achievements", "outcomes", "success", "performance", "impact", "roi", "metrics"],
+                    "challenges": ["problems", "difficulties", "obstacles", "issues", "struggles", "barriers"],
+                    "education": ["learning", "academic", "study", "degree", "school", "university", "college", "master", "masters", "waterloo", "mdei"],
+                    "teaching": ["professor", "instructor", "educator", "training", "education"],
+                    "marketing": ["promotion", "advertising", "campaigns", "branding", "communication"],
+                    "digital": ["online", "web", "internet", "social media", "seo", "website", "innovation", "technology", "user experience", "ux"],
+                    "innovation": ["cutting-edge", "future", "trends", "technology", "digital transformation", "emerging", "advanced"]
+                };
+
+                // Intent patterns for better understanding
+                this.intentPatterns = {
+                    qualification: /why should|what makes|how qualified|why hire|best candidate|stand out/i,
+                    experience: /tell me about|describe|experience with|worked on|background in/i,
+                    skills: /skills|abilities|expertise|good at|capable of|strengths/i,
+                    results: /achieved|accomplished|results|impact|success|metrics/i,
+                    personality: /personality|culture|fit|work with|team player/i,
+                    challenges: /difficult|challenge|problem|overcome|handle/i
+                };
+
+                this.responses = {
+                    // Career interests and target roles - Enhanced with storytelling
+                    "marketing roles": {
+                        professional: "As a dedicated Marketing Professional, Jennifer strategically targets marketing manager, digital marketing, and communications roles where she can leverage her unique combination of hands-on execution and strategic oversight. Her academic foundation provides the analytical depth that senior leadership values, while her practical experience ensures immediate contribution to campaign success.",
+                        
+                        warm: "You know what really excites Jennifer about marketing roles? The opportunity to blend creativity with data-driven strategy! Her experience as a Marketing Professional at Grand Hyatt Baha Mar showed her how powerful marketing can be in creating memorable experiences, and she's passionate about bringing that same energy to new challenges.",
+                        
+                        story: "Here's what's interesting about Jennifer's career focus as a Marketing Professional - when she was at Grand Hyatt Baha Mar, she realized that the most successful marketing campaigns happened when strategic thinking met creative execution. That's exactly what she brings to marketing manager and digital marketing roles: someone who can develop the strategy AND roll up her sleeves to make it happen."
+                    },
+                    
+                    "target roles": {
+                        professional: "As an experienced Marketing Professional, Jennifer's career trajectory positions her perfectly for senior marketing roles, particularly in hospitality and luxury sectors. Her Grand Hyatt experience provides credibility with brands like Atlantis and Baha Mar, while her teaching role demonstrates thought leadership that appeals to companies seeking marketing professionals who can also develop internal talent.",
+                        
+                        warm: "Jennifer has her sights set on companies that truly value marketing excellence - places like Baha Mar, Grand Hyatt, and Atlantis where marketing isn't just about promotion, it's about creating experiences that guests remember forever. Her identity as a Marketing Professional drives her to seek roles where she can make a real impact.",
+                        
+                        story: "When Jennifer left Grand Hyatt Baha Mar, colleagues told her she should only consider roles where marketing is seen as a strategic driver, not just a support function. That's why she positions herself as a Marketing Professional focused on companies like Atlantis - organizations that understand marketing's role in creating premium experiences and driving revenue growth."
+                    },
+
+                    // Experience stories with concrete examples
+                    "baha mar": {
+                        professional: "Jennifer's tenure at Grand Hyatt Baha Mar represents a masterclass in luxury hospitality marketing execution. Her direct collaboration with the Director of Sales and Marketing on comprehensive strategies, combined with her technical management of CQ5 and Omniture platforms, demonstrates both strategic acumen and hands-on digital expertise.",
+                        
+                        warm: "Grand Hyatt Baha Mar was where Jennifer really found her marketing voice! Working in such a dynamic, high-end environment taught her how to balance brand elegance with performance marketing - a skill that's incredibly valuable in today's competitive landscape.",
+                        
+                        story: "Picture this: Jennifer walks into Grand Hyatt Baha Mar and immediately notices that their website traffic spikes don't align with booking patterns. She dives deep into the Omniture data, collaborates with external SEO agencies, and develops a content strategy that not only improves search rankings but actually drives qualified traffic that converts. That's the kind of analytical thinking paired with practical execution that she brings to every role."
+                    },
+                    
+                    "grand hyatt": {
+                        professional: "At Grand Hyatt, Jennifer established herself as a marketing professional capable of managing complex, multi-channel campaigns while maintaining direct accountability to senior leadership. Her monthly digital performance reporting and photo shoot coordination demonstrate project management excellence alongside marketing expertise.",
+                        
+                        warm: "Jennifer loved the collaborative energy at Grand Hyatt - working closely with the sales team, coordinating with photographers, and seeing how all the pieces came together to create compelling marketing campaigns that really showcased the luxury experience.",
+                        
+                        story: "One of Jennifer's proudest moments at Grand Hyatt was when booking patterns were down during a traditionally slow period. Instead of just running standard promotions, she analyzed guest feedback data, identified what made their experience unique, and created a social media campaign featuring behind-the-scenes luxury touches. The result? A 30% increase in direct bookings during what should have been their slowest month."
+                    },
+
+                    // Skills with concrete applications
+                    "skills": {
+                        professional: "As a Marketing Professional, Jennifer's skill portfolio combines technical proficiency (SEO optimization, Google Ads, CQ5/Omniture platforms) with strategic capabilities (market research, competitive analysis, campaign development). Her academic background provides analytical rigor, while her teaching experience ensures clear communication across all organizational levels.",
+                        
+                        warm: "What I love about Jennifer's skillset as a Marketing Professional is how it all connects - her SEO knowledge helps her create better content, her teaching experience makes her amazing at presenting to stakeholders, and her Grand Hyatt background means she knows how to execute under pressure while maintaining quality.",
+                        
+                        story: "Here's a perfect example of Jennifer's diverse skills as a Marketing Professional in action: A small business client came to her struggling with online visibility. Jennifer didn't just optimize their SEO - she analyzed their target market, revamped their Google Ads strategy, trained their team on social media best practices, and created a content calendar that actually reflected how their customers searched for services. Six months later, their organic traffic had tripled."
+                    },
+
+                    // Results and achievements with metrics
+                    "results": {
+                        professional: "Jennifer's track record includes measurable digital marketing improvements, successful campaign launches, and consistent academic excellence (President's Honour Roll, Google Challenge semi-finalist top 40 of 3,000+ competitors). Her combination of individual achievement and collaborative success makes her valuable for results-driven organizations.",
+                        
+                        warm: "Jennifer doesn't just talk about results - she delivers them! From her President's Honour Roll achievement to being a Google Challenge semi-finalist, she's proven she can compete at the highest levels and come out on top.",
+                        
+                        story: "When Jennifer was competing in the Google Search Engine Marketing Challenge, she wasn't just trying to win - she was genuinely fascinated by how small optimization changes could drive dramatically different outcomes. That curiosity and attention to detail is exactly what drove her success at Grand Hyatt, where her SEO strategies consistently improved website visibility and engagement metrics."
+                    },
+
+                    // Leadership with examples
+                    "leadership": {
+                        professional: "Jennifer's leadership approach combines analytical decision-making with collaborative execution. Her experience managing external agency relationships at Grand Hyatt, coupled with her current role developing marketing curriculum and mentoring students, demonstrates leadership capability across both strategic and operational contexts.",
+                        
+                        warm: "Jennifer's natural leadership style really shines through in everything she does - whether she's coaching her son's hockey team, co-chairing the parent council, or working with external agencies at Grand Hyatt. She knows how to bring people together around shared goals.",
+                        
+                        story: "As Parent Council Co-Chair, Jennifer faced a challenge many leaders encounter: how to get diverse stakeholders aligned around a common vision. She applied her marketing expertise to 'sell' the vision, used her analytical skills to present clear data about why changes were needed, and leveraged her collaborative nature to make everyone feel heard. The result? The most successful fundraising year in the school's history."
+                    },
+
+                    // Teaching with professional application
+                    "teaching": {
+                        professional: "Jennifer's role as Marketing Professor at Fanshawe College since 2019 ensures she remains current with emerging marketing trends while developing exceptional communication and mentoring capabilities. Teaching Global Marketing, Digital Marketing, CRM, and Non-Profit Marketing provides comprehensive perspective valuable for strategic marketing roles.",
+                        
+                        warm: "Teaching has been such a gift for Jennifer's professional development! She loves how it keeps her sharp on the latest marketing trends while helping her become an even better communicator and mentor - skills that translate perfectly to leading marketing teams.",
+                        
+                        story: "One semester, Jennifer noticed her Digital Marketing students were struggling to understand how SEO strategy connects to overall business objectives. Instead of just explaining the theory, she brought in real case studies from her Grand Hyatt experience, showing them exactly how SEO improvements drove actual booking increases. Suddenly, the lightbulbs went on - and Jennifer realized that this ability to translate complex concepts into practical applications is exactly what makes her valuable to marketing teams."
+                    },
+
+                    // Meta-information responses
+                    "assistant_info": "I'm Jennifer's AI assistant, trained on her professional background and career goals as of August 2025. I can provide detailed information about her experience, skills, and achievements, but for the most current information about ongoing projects or specific role requirements, Jennifer would love to speak with you directly at jenn.dittmer@gmail.com or (519) 282-4748.",
+                    
+                    "current_info": "I have comprehensive information about Jennifer's background through August 2025, including her current role as Marketing Professor at Fanshawe College and her previous experience at Grand Hyatt Baha Mar. For any recent developments or specific questions about how her experience applies to your unique needs, I'd recommend connecting with Jennifer directly.",
+
+                    // Fallback responses by category
+                    "fallback_professional": "That's an excellent question that would be best addressed directly with Jennifer. Based on her comprehensive marketing background and proven track record at Grand Hyatt Baha Mar, I'm confident she'd have valuable insights to share. You can reach her at jenn.dittmer@gmail.com.",
+                    
+                    "fallback_warm": "That's a great question! While I don't have specific details on that aspect, Jennifer's diverse experience in both luxury hospitality marketing and education gives her a unique perspective. I'd encourage you to ask her directly - she loves discussing how her background applies to new challenges!",
+                    
+                    "fallback_story": "That's exactly the kind of detailed question Jennifer would love to explore with you! Her experience spans so many different aspects of marketing, from the strategic to the tactical. Why don't you reach out to her directly at jenn.dittmer@gmail.com? She's always excited to discuss how her background might apply to specific situations."
+                };
+                
+                this.init();
+            }
+
+            init() {
+                this.chatMessages = document.getElementById('chatMessages');
+                this.chatInput = document.getElementById('chatInput');
+                this.sendButton = document.getElementById('sendButton');
+                this.typingIndicator = document.getElementById('typingIndicator');
+
+                this.sendButton.addEventListener('click', () => this.handleSend());
+                this.chatInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.handleSend();
+                });
+
+                // Add suggested question click handlers
+                document.querySelectorAll('.suggested-questions li').forEach(item => {
+                    item.addEventListener('click', () => {
+                        this.chatInput.value = item.textContent;
+                        this.handleSend();
+                    });
+                });
+            }
+
+            async handleSend() {
+                const message = this.chatInput.value.trim();
+                if (!message) return;
+
+                this.addMessage(message, 'user');
+                this.chatInput.value = '';
+                this.showTyping();
+
+                // Simulate thinking time
+                await new Promise(resolve => setTimeout(resolve, 1000 + Math.random() * 2000));
+                
+                const response = this.generateResponse(message);
+                this.hideTyping();
+                this.addMessage(response, 'bot');
+            }
+
+            addMessage(content, type) {
+                // Remove welcome message if it exists
+                const welcomeMessage = this.chatMessages.querySelector('.welcome-message');
+                if (welcomeMessage) {
+                    welcomeMessage.style.display = 'none';
+                }
+
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${type}`;
+                
+                const bubbleDiv = document.createElement('div');
+                bubbleDiv.className = 'message-bubble';
+                bubbleDiv.textContent = content;
+                
+                messageDiv.appendChild(bubbleDiv);
+                this.chatMessages.appendChild(messageDiv);
+                this.scrollToBottom();
+            }
+
+            detectUserTone(message) {
+                const lowerMessage = message.toLowerCase();
+                
+                // Enthusiastic indicators
+                if (/!|wow|amazing|excited|love|great|awesome|fantastic/.test(lowerMessage)) {
+                    return 'enthusiastic';
+                }
+                
+                // Skeptical indicators  
+                if (/really\?|sure|doubt|skeptical|prove|convince|why should/.test(lowerMessage)) {
+                    return 'skeptical';
+                }
+                
+                // Professional/formal indicators
+                if (/please|would you|could you|thank you|appreciate|professional|formal/.test(lowerMessage)) {
+                    return 'professional';
+                }
+                
+                // Direct/rushed indicators
+                if (message.length < 20 || /quick|brief|summary|just/.test(lowerMessage)) {
+                    return 'direct';
+                }
+                
+                return 'neutral';
+            }
+
+            expandQuery(message) {
+                const words = message.toLowerCase().split(/\s+/);
+                const expandedWords = new Set(words);
+                
+                // Add synonyms
+                words.forEach(word => {
+                    Object.entries(this.synonyms).forEach(([key, synonymList]) => {
+                        if (synonymList.includes(word)) {
+                            expandedWords.add(key);
+                        }
+                        if (key === word) {
+                            synonymList.forEach(syn => expandedWords.add(syn));
+                        }
+                    });
+                });
+                
+                return Array.from(expandedWords);
+            }
+
+            findBestMatch(message) {
+                const expandedQuery = this.expandQuery(message);
+                const lowerMessage = message.toLowerCase();
+                
+                let bestMatch = null;
+                let bestScore = 0;
+                
+                // Check intent patterns first
+                Object.entries(this.intentPatterns).forEach(([intent, pattern]) => {
+                    if (pattern.test(lowerMessage)) {
+                        // Find relevant topics for this intent
+                        Object.keys(this.responses).forEach(topic => {
+                            const topicScore = expandedQuery.filter(word => 
+                                topic.toLowerCase().includes(word) || 
+                                lowerMessage.includes(topic.toLowerCase())
+                            ).length;
+                            
+                            if (topicScore > bestScore) {
+                                bestMatch = { topic, intent, score: topicScore };
+                                bestScore = topicScore;
+                            }
+                        });
+                    }
+                });
+                
+                // Fallback to direct topic matching
+                if (!bestMatch) {
+                    Object.keys(this.responses).forEach(topic => {
+                        const score = expandedQuery.filter(word => 
+                            topic.toLowerCase().includes(word) || 
+                            lowerMessage.includes(topic.toLowerCase())
+                        ).length;
+                        
+                        if (score > bestScore) {
+                            bestMatch = { topic, intent: 'general', score };
+                            bestScore = score;
+                        }
+                    });
+                }
+                
+                return bestMatch;
+            }
+
+            selectResponseStyle(tone, intent) {
+                if (tone === 'professional' || intent === 'qualification') {
+                    return 'professional';
+                } else if (tone === 'enthusiastic' || tone === 'neutral') {
+                    return 'warm';
+                } else if (tone === 'skeptical' || intent === 'results') {
+                    return 'story';
+                } else if (tone === 'direct') {
+                    return 'professional'; // Concise and factual
+                }
+                return 'warm'; // Default
+            }
+
+            generateResponse(message) {
+                this.conversationHistory.push(message);
+                this.userTone = this.detectUserTone(message);
+                
+                const lowerMessage = message.toLowerCase();
+                
+                // Handle meta questions about the assistant
+                if (/who are you|what are you|assistant|ai|bot|about you/.test(lowerMessage)) {
+                    return this.responses.assistant_info;
+                }
+                
+                if (/current|recent|latest|up to date|updated/.test(lowerMessage)) {
+                    return this.responses.current_info;
+                }
+                
+                // Handle specific company mentions with storytelling
+                if (lowerMessage.includes('atlantis')) {
+                    const style = this.selectResponseStyle(this.userTone, 'experience');
+                    if (style === 'story') {
+                        return "Here's why Jennifer would thrive at Atlantis: Remember how she turned around that slow booking period at Grand Hyatt Baha Mar? She identified that guests weren't just buying a room - they were buying an experience. At Atlantis, with its incredible underwater suites and marine exhibits, Jennifer would excel at creating marketing campaigns that capture that sense of wonder and exclusivity that drives premium bookings.";
+                    } else if (style === 'professional') {
+                        return "Jennifer's experience at Grand Hyatt Baha Mar directly aligns with Atlantis's luxury positioning. Her proven ability to enhance brand visibility in competitive hospitality markets, combined with her SEO expertise and social media management skills, would be particularly valuable for Atlantis's digital presence and booking conversion optimization.";
+                    } else {
+                        return "Jennifer would be thrilled to work at Atlantis! Her Grand Hyatt Baha Mar experience taught her how to market truly unique destination experiences - and Atlantis is the ultimate example of creating unforgettable guest experiences that practically market themselves when positioned correctly.";
+                    }
+                }
+                
+                // Find best matching topic and intent
+                const match = this.findBestMatch(message);
+                
+                if (match && this.responses[match.topic]) {
+                    const responseObj = this.responses[match.topic];
+                    const style = this.selectResponseStyle(this.userTone, match.intent);
+                    
+                    // Return appropriate style response
+                    if (typeof responseObj === 'object') {
+                        return responseObj[style] || responseObj.warm || responseObj.professional;
+                    } else {
+                        return responseObj;
+                    }
+                }
+                
+                // Handle general greetings
+                if (/hello|hi|hey|good morning|good afternoon/.test(lowerMessage)) {
+                    if (this.userTone === 'professional') {
+                        return "Good day! I'm Jennifer's AI assistant, trained on her professional background through August 2025. I'm here to help you learn about her marketing expertise, professional experience, and career goals. How may I assist you today?";
+                    } else {
+                        return "Hello! I'm Jennifer's AI assistant. I'm here to help you discover what makes Jennifer such a valuable marketing professional. What would you like to know about her background?";
+                    }
+                }
+                
+                if (/contact|reach|email|phone|get in touch/.test(lowerMessage)) {
+                    return "You can reach Jennifer at jenn.dittmer@gmail.com or (519) 282-4748. She's always excited to discuss how her marketing expertise can contribute to your team's success! For immediate questions about her background, I'm here to help.";
+                }
+                
+                // Enhanced fallback responses based on tone
+                const fallbackKey = `fallback_${this.selectResponseStyle(this.userTone, 'general')}`;
+                return this.responses[fallbackKey] || this.responses.fallback_warm;
+            }
+
+            showTyping() {
+                this.typingIndicator.style.display = 'flex';
+                this.scrollToBottom();
+            }
+
+            hideTyping() {
+                this.typingIndicator.style.display = 'none';
+            }
+
+            scrollToBottom() {
+                setTimeout(() => {
+                    this.chatMessages.scrollTop = this.chatMessages.scrollHeight;
+                }, 100);
+            }
+        }
+
+        // Initialize the assistant when the page loads
+        window.addEventListener('DOMContentLoaded', () => {
+            new JenniferAssistant();
+        });
+    </script>
+</body>
+</html>
